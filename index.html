@@ -1,51 +1,50 @@
 <!DOCTYPE html>
-<html lang="es" data-theme="dark">
+<html lang="es" data-theme="dark" data-skin="carmesi">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Notas</title>
   <script>
-    // Aplica el tema antes de pintar para evitar parpadeo
-    try { document.documentElement.setAttribute('data-theme', localStorage.getItem('notas-theme') || 'dark'); } catch (e) {}
+    // Aplica tema y skin antes de pintar para evitar parpadeo
+    try {
+      document.documentElement.setAttribute('data-theme', localStorage.getItem('notas-theme') || 'dark');
+      document.documentElement.setAttribute('data-skin', localStorage.getItem('notas-skin') || 'carmesi');
+    } catch (e) {}
   </script>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <div id="app" v-cloak>
     <header class="top">
-      <h1>Notas</h1>
-      <div class="tools">
-        <button class="link" @click="toggleTheme">{{ dark ? '☀ claro' : '☾ oscuro' }}</button>
-        <template v-if="user">
-          <button class="btn small" @click="openNew">+ Añadir</button>
-          <button class="link" @click="logout">salir</button>
-        </template>
-      </div>
+      <h1 class="brand">Notas</h1>
+
+      <main-menu
+        :user="user" :ready="ready" :busy="authBusy" :error="authError"
+        :dark="dark" :skin="skin" :skins="skins"
+        @login="login"
+        @logout="logout"
+        @add="openNew"
+        @toggle-theme="toggleTheme"
+        @set-skin="setSkin"></main-menu>
     </header>
 
     <main>
-      <p v-if="!ready" class="msg">Cargando...</p>
+      <filter-bar
+        v-model:search="search"
+        v-model:category="category"
+        v-model:only-favs="onlyFavs"
+        :categories="categories"></filter-bar>
 
-      <template v-else-if="!user">
-        <login-form :busy="authBusy" :error="authError" @login="login"></login-form>
-      </template>
+      <p class="msg error" v-if="storeError">{{ storeError }}</p>
+      <p class="msg" v-if="loading">Cargando...</p>
 
-      <template v-else>
-        <filter-bar
-          v-model:search="search"
-          v-model:category="category"
-          v-model:only-favs="onlyFavs"
-          :categories="categories"></filter-bar>
-
-        <p class="msg error" v-if="storeError">{{ storeError }}</p>
-        <p class="msg" v-if="loading">Cargando...</p>
-
-        <item-list
-          :groups="groups"
-          @toggle-fav="toggleFav"
-          @edit="openEdit"
-          @remove="remove"></item-list>
-      </template>
+      <item-list
+        v-if="!loading"
+        :groups="groups"
+        :can-edit="canEdit"
+        @toggle-fav="toggleFav"
+        @edit="openEdit"
+        @remove="remove"></item-list>
     </main>
 
     <item-form
@@ -77,10 +76,12 @@
   <script src="js/modules/crud.js"></script>
   <script src="js/modules/filters.js"></script>
   <script src="js/modules/theme.js"></script>
+  <script src="js/modules/skin.js"></script>
   <script src="js/modules/scroll.js"></script>
 
   <!-- Componentes -->
   <script src="js/components/LoginForm.js"></script>
+  <script src="js/components/MainMenu.js"></script>
   <script src="js/components/FilterBar.js"></script>
   <script src="js/components/ItemList.js"></script>
   <script src="js/components/ItemForm.js"></script>

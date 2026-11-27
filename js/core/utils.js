@@ -27,6 +27,13 @@ App.utils = {
     return App.utils.MESES[+p[1] - 1] + ' de ' + p[0];
   },
 
+  // '2027-01-15' -> '15 de enero de 2027'
+  formatDate: function (dateStr) {
+    if (!dateStr) return '';
+    var p = dateStr.split('-');
+    return (+p[2]) + ' de ' + App.utils.MESES[+p[1] - 1] + ' de ' + p[0];
+  },
+
   normalize: function (s) {
     return (s || '').toString().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
   }

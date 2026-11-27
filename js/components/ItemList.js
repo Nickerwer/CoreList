@@ -1,36 +1,59 @@
+/* Listado en tarjetas agrupadas por categoría. Las acciones de edición solo salen si canEdit. */
 window.App = window.App || {};
 App.components = App.components || {};
 
 App.components.ItemList = {
-  props: ['groups'],
+  props: ['groups', 'canEdit'],
   emits: ['toggle-fav', 'edit', 'remove'],
   methods: {
+    kindLabel: function (t) { return t === 'link' ? 'Enlace' : (t === 'countdown' ? 'Cuenta atrás' : 'Nota'); },
     countdown: function (d) { return App.utils.countdownText(d); },
+    fullDate: function (d) { return App.utils.formatDate(d); },
     isSoon: function (d) { var n = App.utils.daysUntil(d); return n !== null && n >= 0 && n <= 7; },
     safeUrl: function (u) { return /^https?:\/\//i.test(u || '') ? u : '#'; },
+    host: function (u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return u; } },
     confirmRemove: function (item) {
       if (window.confirm('¿Borrar "' + item.title + '"?')) this.$emit('remove', item);
     }
   },
-  template:
-    '<div class="list">' +
-    '  <p class="empty" v-if="!groups.length">No hay elementos.</p>' +
-    '  <section v-for="g in groups" :key="g.name" class="group">' +
-    '    <h2>{{ g.name }}</h2>' +
-    '    <ul>' +
-    '      <li v-for="i in g.items" :key="i.id" class="item" :class="\'t-\' + i.type">' +
-    '        <button class="star" :class="{ on: i.favorite }" @click="$emit(\'toggle-fav\', i)" :title="i.favorite ? \'Quitar favorito\' : \'Marcar favorito\'">{{ i.favorite ? "★" : "☆" }}</button>' +
-    '        <span class="body">' +
-    '          <template v-if="i.type === \'link\'"><span class="mark">[&gt;]</span> <a :href="safeUrl(i.url)" target="_blank" rel="noopener noreferrer">{{ i.title }}</a></template>' +
-    '          <template v-else-if="i.type === \'countdown\'"><span class="mark">[~]</span> {{ i.title }}: <b class="accent" :class="{ soon: isSoon(i.target_date) }" :title="i.target_date">{{ countdown(i.target_date) }}</b></template>' +
-    '          <template v-else><span class="mark">[#]</span> <b>{{ i.title }}</b><span class="note" v-if="i.note">{{ i.note }}</span></template>' +
-    '        </span>' +
-    '        <span class="actions">' +
-    '          <button class="link" @click="$emit(\'edit\', i)">editar</button>' +
-    '          <button class="link danger" @click="confirmRemove(i)">borrar</button>' +
-    '        </span>' +
-    '      </li>' +
-    '    </ul>' +
-    '  </section>' +
-    '</div>'
+  template: `
+    <div class="list">
+      <p class="empty" v-if="!groups.length">No hay elementos que mostrar.</p>
+
+      <section v-for="g in groups" :key="g.name" class="group">
+        <h2>{{ g.name }}<small>{{ g.items.length }}</small></h2>
+
+        <ul class="cards">
+          <li v-for="i in g.items" :key="i.id" class="card" :class="['t-' + i.type, { fav: i.favorite }]">
+            <div class="card-top">
+              <span class="kind">{{ kindLabel(i.type) }}</span>
+              <button v-if="canEdit" class="star" :class="{ on: i.favorite }" @click="$emit('toggle-fav', i)" :title="i.favorite ? 'Quitar favorito' : 'Marcar favorito'">{{ i.favorite ? '★' : '☆' }}</button>
+              <span v-else-if="i.favorite" class="star on static" title="Favorito">★</span>
+            </div>
+
+            <template v-if="i.type === 'link'">
+              <a class="card-title" :href="safeUrl(i.url)" target="_blank" rel="noopener noreferrer">{{ i.title }}</a>
+              <span class="card-sub">{{ host(i.url) }}</span>
+            </template>
+
+            <template v-else-if="i.type === 'countdown'">
+              <span class="card-title">{{ i.title }}</span>
+              <span class="count" :class="{ soon: isSoon(i.target_date) }">{{ countdown(i.target_date) }}</span>
+              <span class="card-sub">{{ fullDate(i.target_date) }}</span>
+            </template>
+
+            <template v-else>
+              <span class="card-title">{{ i.title }}</span>
+              <span class="card-sub note" v-if="i.note">{{ i.note }}</span>
+            </template>
+
+            <div class="card-actions" v-if="canEdit">
+              <button class="link" @click="$emit('edit', i)">editar</button>
+              <button class="link danger" @click="confirmRemove(i)">borrar</button>
+            </div>
+          </li>
+        </ul>
+      </section>
+    </div>
+  `
 };
