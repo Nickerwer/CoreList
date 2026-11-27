@@ -9,7 +9,7 @@ App.useView = function () {
   var view = ref(saved === 'list' ? 'list' : 'cards');
 
   function set(v) {
-    view.value = v === 'list' ? 'list' : 'cards';
+    view.value = v === 'cards' ? 'cards' : 'list';
     try { localStorage.setItem(KEY, view.value); } catch (e) {}
   }
 

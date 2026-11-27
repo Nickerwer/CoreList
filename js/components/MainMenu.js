@@ -54,8 +54,8 @@ App.components.MainMenu = {
 
           <h3 class="sub">Vista</h3>
           <div class="skins">
-            <button class="skin" :class="{ active: view === 'cards' }" @click="$emit('set-view', 'cards')">▦ Tarjetas</button>
             <button class="skin" :class="{ active: view === 'list' }" @click="$emit('set-view', 'list')">☰ Lista</button>
+            <button class="skin" :class="{ active: view === 'cards' }" @click="$emit('set-view', 'cards')">▦ Tarjetas</button>
           </div>
 
           <h3 class="sub">Diseño</h3>
