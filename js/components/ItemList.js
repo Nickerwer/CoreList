@@ -26,14 +26,15 @@ App.components.ItemList = {
         <ul :class="view === 'list' ? 'rows' : 'cards'">
           <li v-for="i in g.items" :key="i.id" class="card" :class="['t-' + i.type, { fav: i.favorite }]">
             <div class="card-top">
-              <span class="kind">{{ kindLabel(i.type) }}</span>
+              <a v-if="i.type === 'link'" class="icon-link" :href="safeUrl(i.url)" target="_blank" rel="noopener noreferrer" :title="'Abrir ' + host(i.url)" :aria-label="'Abrir enlace: ' + i.title"><item-icon type="link"></item-icon></a>
+              <span v-else class="kind-ico" :title="kindLabel(i.type)" role="img" :aria-label="kindLabel(i.type)"><item-icon :type="i.type"></item-icon></span>
               <button v-if="canEdit" class="star" :class="{ on: i.favorite }" @click="$emit('toggle-fav', i)" :title="i.favorite ? 'Quitar favorito' : 'Marcar favorito'">{{ i.favorite ? '★' : '☆' }}</button>
               <span v-else-if="i.favorite" class="star on static" title="Favorito">★</span>
               <span v-else class="star static ghost" aria-hidden="true">☆</span>
             </div>
 
             <template v-if="i.type === 'link'">
-              <a class="card-title" :href="safeUrl(i.url)" target="_blank" rel="noopener noreferrer">{{ i.title }}</a>
+              <span class="card-title">{{ i.title }}</span>
               <span class="card-sub">{{ host(i.url) }}</span>
             </template>
 
