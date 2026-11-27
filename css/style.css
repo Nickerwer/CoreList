@@ -219,6 +219,14 @@ input[type="checkbox"] { accent-color: var(--accent); width: 16px; height: 16px;
 .chip:has(input:focus-visible) { outline: 2px solid var(--accent); }
 
 /* =========================================================
+   Desplazar categorias
+   ========================================================= */
+.cat-move { order: 4; display: flex; gap: 8px; }
+.cat-move .link { font-family: var(--font-body); font-size: 16px; line-height: 1; }
+.link:disabled { opacity: .3; cursor: default; }
+.link:disabled:hover { color: var(--muted); }
+
+/* =========================================================
    Listado en tarjetas
    ========================================================= */
 .group { margin-bottom: 32px; }
@@ -265,8 +273,10 @@ input[type="checkbox"] { accent-color: var(--accent); width: 16px; height: 16px;
 .card-actions { display: flex; gap: 14px; font-size: 13px; margin-top: 6px; }
 
 /* Vista de tarjetas: ★ a la izquierda, texto, icono de tipo a la derecha */
-.cards .card { display: grid; grid-template-columns: auto 1fr auto; column-gap: 0; row-gap: 4px; align-items: start; }
+.cards .card { display: grid; grid-template-columns: auto 1fr auto; column-gap: 0; row-gap: 4px; align-items: start; align-content: start; }
 .cards .card-top { display: contents; }
+.cards .card:has(.card-actions) { padding-bottom: 38px; }
+.cards .card-actions { position: absolute; right: 14px; bottom: 10px; margin: 0; }
 
 .cards .star { grid-column: 1; grid-row: 1; align-self: center; margin-right: 8px; padding: 0; }
 .cards .star.ghost { display: none; }              /* sin favorito: el texto sale directamente */

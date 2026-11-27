@@ -1,7 +1,7 @@
 /* Filtros: texto, categoría y solo favoritos. Agrupa el resultado por categoría. */
 window.App = window.App || {};
 
-App.useFilters = function (items) {
+App.useFilters = function (items, compare) {
   var ref = Vue.ref, computed = Vue.computed;
   var search = ref('');
   var category = ref('');
@@ -30,7 +30,7 @@ App.useFilters = function (items) {
     filtered.value.forEach(function (i) {
       (map[i.category] = map[i.category] || []).push(i);
     });
-    return Object.keys(map).sort(function (a, b) { return a.localeCompare(b, 'es'); }).map(function (name) {
+    return Object.keys(map).sort(compare || function (a, b) { return a.localeCompare(b, 'es'); }).map(function (name) {
       var list = map[name].slice().sort(function (a, b) { return (b.favorite ? 1 : 0) - (a.favorite ? 1 : 0); });
       return { name: name, items: list };
     });

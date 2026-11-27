@@ -4,7 +4,7 @@ App.components = App.components || {};
 
 App.components.ItemList = {
   props: ['groups', 'canEdit', 'view'],
-  emits: ['toggle-fav', 'edit', 'remove'],
+  emits: ['toggle-fav', 'edit', 'remove', 'move-category'],
   methods: {
     kindLabel: function (t) { return t === 'link' ? 'Enlace' : (t === 'countdown' ? 'Cuenta atrás' : 'Nota'); },
     countdown: function (d) { return App.utils.countdownText(d); },
@@ -20,8 +20,13 @@ App.components.ItemList = {
     <div class="list">
       <p class="empty" v-if="!groups.length">No hay elementos que mostrar.</p>
 
-      <section v-for="g in groups" :key="g.name" class="group">
-        <h2>{{ g.name }}<small>({{ g.items.length }})</small></h2>
+      <section v-for="(g, gi) in groups" :key="g.name" class="group">
+        <h2>{{ g.name }}<small>({{ g.items.length }})</small>
+          <span class="cat-move" v-if="canEdit">
+            <button class="link" :disabled="gi === 0" @click="$emit('move-category', g.name, -1)" title="Subir categoría">↑</button>
+            <button class="link" :disabled="gi === groups.length - 1" @click="$emit('move-category', g.name, 1)" title="Bajar categoría">↓</button>
+          </span>
+        </h2>
 
         <ul :class="view === 'list' ? 'rows' : 'cards'">
           <li v-for="i in g.items" :key="i.id" class="card" :class="['t-' + i.type, { fav: i.favorite }]">

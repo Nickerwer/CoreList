@@ -9,6 +9,10 @@ App.config = {
     url: 'https://ynyhmahabdltukyznasa.supabase.co',
     anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlueWhtYWhhYmRsdHVreXpuYXNhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODUxNzE3NTAsImV4cCI6MjEwMDc0Nzc1MH0.bVdNy0Dq-jA26yvIR5Mbth3HBNC2cdOCZHlNOuuiMX0'
   },
+  tables: {
+    items: 'CoreList_items',
+    categories: 'CoreList_categories'
+  },
 
   php: {
     baseUrl: 'api/' // api/auth.php y api/items.php

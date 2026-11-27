@@ -46,20 +46,33 @@ App.providers.supabase = (function () {
 
     items: {
       list: function () {
-        return client().from('items').select('*').order('created_at', { ascending: true }).then(check);
+        return client().from(App.config.tables.items).select('*').order('created_at', { ascending: true }).then(check);
       },
       create: function (data) {
-        return client().from('items').insert(data).select().single().then(check);
+        return client().from(App.config.tables.items).insert(data).select().single().then(check);
       },
       update: function (id, data) {
-        return client().from('items').update(data).eq('id', id).select().single().then(check);
+        return client().from(App.config.tables.items).update(data).eq('id', id).select().single().then(check);
       },
       remove: function (id) {
-        return client().from('items').delete().eq('id', id).then(function (res) {
+        return client().from(App.config.tables.items).delete().eq('id', id).then(function (res) {
           if (res.error) throw new Error(res.error.message);
           return true;
         });
       }
-    }
+    },
+
+    categories: {
+      list: function () {
+        return client().from(App.config.tables.categories).select('*').order('position', { ascending: true }).then(check);
+      },
+      saveOrder: function (names) {
+        var rows = names.map(function (n, i) { return { name: n, position: i }; });
+        return client().from(App.config.tables.categories).upsert(rows).then(function (res) {
+          if (res.error) throw new Error(res.error.message);
+          return true;
+        });
+      }
+    },
   };
 })();

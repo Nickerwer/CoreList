@@ -47,6 +47,10 @@ App.providers.php = (function () {
       create: function (data) { return req('items.php', 'POST', data); },
       update: function (id, data) { return req('items.php?id=' + encodeURIComponent(id), 'PUT', data); },
       remove: function (id) { return req('items.php?id=' + encodeURIComponent(id), 'DELETE').then(function () { return true; }); }
-    }
+    },
+    categories: {
+      list: function () { return req('categories.php', 'GET'); },
+      saveOrder: function (names) { return req('categories.php', 'PUT', { order: names }).then(function () { return true; }); }
+    },
   };
 })();
