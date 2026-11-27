@@ -3,7 +3,7 @@ window.App = window.App || {};
 App.components = App.components || {};
 
 App.components.ItemList = {
-  props: ['groups', 'canEdit'],
+  props: ['groups', 'canEdit', 'view'],
   emits: ['toggle-fav', 'edit', 'remove'],
   methods: {
     kindLabel: function (t) { return t === 'link' ? 'Enlace' : (t === 'countdown' ? 'Cuenta atrás' : 'Nota'); },
@@ -23,12 +23,13 @@ App.components.ItemList = {
       <section v-for="g in groups" :key="g.name" class="group">
         <h2>{{ g.name }}<small>{{ g.items.length }}</small></h2>
 
-        <ul class="cards">
+        <ul :class="view === 'list' ? 'rows' : 'cards'">
           <li v-for="i in g.items" :key="i.id" class="card" :class="['t-' + i.type, { fav: i.favorite }]">
             <div class="card-top">
               <span class="kind">{{ kindLabel(i.type) }}</span>
               <button v-if="canEdit" class="star" :class="{ on: i.favorite }" @click="$emit('toggle-fav', i)" :title="i.favorite ? 'Quitar favorito' : 'Marcar favorito'">{{ i.favorite ? '★' : '☆' }}</button>
               <span v-else-if="i.favorite" class="star on static" title="Favorito">★</span>
+              <span v-else class="star static ghost" aria-hidden="true">☆</span>
             </div>
 
             <template v-if="i.type === 'link'">

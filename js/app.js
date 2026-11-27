@@ -9,23 +9,30 @@
       var f = App.useFilters(store.items);
       var theme = App.useTheme();
       var skin = App.useSkin();
+      var view = App.useView();
       var scroll = App.useScrollTop();
 
       var editing = ref(null);      // null = nuevo, objeto = editando
       var formOpen = ref(false);
       var saving = ref(false);
       var formError = ref('');
+      var editMode = ref(false);    // muestra editar / borrar / favorito (solo con sesión)
 
-      var canEdit = computed(function () { return !!auth.user.value; });
+      // Se pueden modificar elementos solo con sesión iniciada y el modo edición activado
+      var canEdit = computed(function () { return !!auth.user.value && editMode.value; });
 
       // El listado es público: se carga siempre, haya sesión o no.
       store.load();
       auth.init();
 
-      // Si se cierra sesión, se cierra el formulario
-      watch(auth.user, function (u) { if (!u) formOpen.value = false; });
+      // Si se cierra sesión: se cierra el formulario y se desactiva el modo edición
+      watch(auth.user, function (u) {
+        if (!u) { formOpen.value = false; editMode.value = false; }
+      });
 
-      function openNew() { if (!canEdit.value) return; editing.value = null; formError.value = ''; formOpen.value = true; }
+      function toggleEdit() { if (auth.user.value) editMode.value = !editMode.value; }
+
+      function openNew() { if (!auth.user.value) return; editing.value = null; formError.value = ''; formOpen.value = true; }
       function openEdit(item) { if (!canEdit.value) return; editing.value = item; formError.value = ''; formOpen.value = true; }
       function closeForm() { formOpen.value = false; }
 
@@ -43,11 +50,12 @@
 
       return {
         user: auth.user, ready: auth.ready, authBusy: auth.busy, authError: auth.error,
-        login: auth.login, logout: auth.logout, canEdit: canEdit,
+        login: auth.login, logout: auth.logout, canEdit: canEdit, editMode: editMode, toggleEdit: toggleEdit,
         loading: store.loading, storeError: store.error, toggleFav: store.toggleFavorite,
         search: f.search, category: f.category, onlyFavs: f.onlyFavs, categories: f.categories, groups: f.groups,
         dark: theme.dark, toggleTheme: theme.toggle,
         skin: skin.skin, skins: skin.skins, setSkin: skin.set,
+        view: view.view, setView: view.set,
         showTop: scroll.visible, toTop: scroll.toTop,
         editing: editing, formOpen: formOpen, saving: saving, formError: formError,
         openNew: openNew, openEdit: openEdit, closeForm: closeForm, save: save, remove: remove

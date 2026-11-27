@@ -179,6 +179,7 @@ input[type="checkbox"] { accent-color: var(--accent); width: 16px; height: 16px;
 .m-sec { padding-top: 12px; display: flex; flex-direction: column; gap: 10px; }
 .m-sec + .m-sec { border-top: 1px solid var(--line); margin-top: 14px; }
 .m-sec h3 { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-family: var(--font-body); }
+.m-sec h3.sub { margin-top: 6px; }
 .who { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
 .login { display: flex; flex-direction: column; gap: 10px; }
 
@@ -247,8 +248,28 @@ a.card-title:hover { color: var(--accent); text-decoration: underline; }
 .star:hover { color: var(--accent); }
 .star.on { color: var(--accent); }
 .star.static { cursor: default; }
+.star.ghost { visibility: hidden; }
 
 .card-actions { display: flex; gap: 14px; font-size: 13px; margin-top: 6px; }
+
+/* Vista de listado simple: mismas tarjetas, pero en filas */
+.rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.rows .card {
+  flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 2px 14px;
+  background: transparent; border: none; border-bottom: 1px solid var(--line); border-radius: 0;
+  padding: 8px 6px 8px 14px;
+}
+.rows .card:hover { transform: none; background: var(--surface); }
+.rows .card::before { width: 3px; opacity: .6; }
+.rows .card.fav::before { width: 3px; opacity: 1; }
+.rows .card-top { display: contents; }
+.rows .star { order: -1; width: 22px; }
+.rows .kind { order: 0; flex: none; width: 92px; font-size: 10px; }
+.rows .card-title { order: 1; font-size: 15px; }
+.rows .card-sub { order: 2; }
+.rows .count { order: 1; font-family: var(--font-body); font-size: 15px; font-weight: 600; }
+.rows .card-actions { order: 3; margin: 0 0 0 auto; }
+@media (max-width: 520px) { .rows .kind { display: none; } }
 .empty { color: var(--muted); padding: 24px 0; text-align: center; }
 
 /* =========================================================

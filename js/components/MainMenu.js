@@ -1,10 +1,10 @@
-/* Menú desplegable: cuenta (login / añadir / salir) y apariencia (modo oscuro + skins). */
+/* Menú desplegable: cuenta (login / añadir / modo edición / salir) y apariencia (modo oscuro, vista y skins). */
 window.App = window.App || {};
 App.components = App.components || {};
 
 App.components.MainMenu = {
-  props: ['user', 'ready', 'busy', 'error', 'dark', 'skin', 'skins'],
-  emits: ['login', 'logout', 'add', 'toggle-theme', 'set-skin'],
+  props: ['user', 'ready', 'busy', 'error', 'dark', 'skin', 'skins', 'editMode', 'view'],
+  emits: ['login', 'logout', 'add', 'toggle-theme', 'toggle-edit', 'set-skin', 'set-view'],
   data: function () { return { open: false }; },
   mounted: function () {
     var self = this;
@@ -37,6 +37,10 @@ App.components.MainMenu = {
           <template v-else>
             <p class="who">{{ user.email }}</p>
             <button class="btn block" @click="add">+ Añadir elemento</button>
+            <button class="switch-row" role="switch" :aria-checked="editMode" @click="$emit('toggle-edit')">
+              <span>Modo edición</span>
+              <span class="switch" :class="{ on: editMode }"><i></i></span>
+            </button>
             <button class="btn ghost block" @click="$emit('logout')">Cerrar sesión</button>
           </template>
         </div>
@@ -47,6 +51,14 @@ App.components.MainMenu = {
             <span>Modo oscuro</span>
             <span class="switch" :class="{ on: dark }"><i></i></span>
           </button>
+
+          <h3 class="sub">Vista</h3>
+          <div class="skins">
+            <button class="skin" :class="{ active: view === 'cards' }" @click="$emit('set-view', 'cards')">▦ Tarjetas</button>
+            <button class="skin" :class="{ active: view === 'list' }" @click="$emit('set-view', 'list')">☰ Lista</button>
+          </div>
+
+          <h3 class="sub">Diseño</h3>
           <div class="skins">
             <button v-for="s in skins" :key="s.id" class="skin" :class="{ active: s.id === skin }" @click="$emit('set-skin', s.id)">
               <span class="sw" :style="{ background: s.color }"></span>{{ s.name }}

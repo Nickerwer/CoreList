@@ -4,6 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Notas</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <script>
     // Aplica tema y skin antes de pintar para evitar parpadeo
     try {
@@ -20,12 +23,14 @@
 
       <main-menu
         :user="user" :ready="ready" :busy="authBusy" :error="authError"
-        :dark="dark" :skin="skin" :skins="skins"
+        :dark="dark" :skin="skin" :skins="skins" :edit-mode="editMode" :view="view"
         @login="login"
         @logout="logout"
         @add="openNew"
         @toggle-theme="toggleTheme"
-        @set-skin="setSkin"></main-menu>
+        @toggle-edit="toggleEdit"
+        @set-skin="setSkin"
+        @set-view="setView"></main-menu>
     </header>
 
     <main>
@@ -42,6 +47,7 @@
         v-if="!loading"
         :groups="groups"
         :can-edit="canEdit"
+        :view="view"
         @toggle-fav="toggleFav"
         @edit="openEdit"
         @remove="remove"></item-list>
@@ -77,6 +83,7 @@
   <script src="js/modules/filters.js"></script>
   <script src="js/modules/theme.js"></script>
   <script src="js/modules/skin.js"></script>
+  <script src="js/modules/view.js"></script>
   <script src="js/modules/scroll.js"></script>
 
   <!-- Componentes -->
