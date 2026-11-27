@@ -21,7 +21,7 @@ App.components.ItemList = {
       <p class="empty" v-if="!groups.length">No hay elementos que mostrar.</p>
 
       <section v-for="g in groups" :key="g.name" class="group">
-        <h2>{{ g.name }}<small>{{ g.items.length }}</small></h2>
+        <h2>{{ g.name }}<small>({{ g.items.length }})</small></h2>
 
         <ul :class="view === 'list' ? 'rows' : 'cards'">
           <li v-for="i in g.items" :key="i.id" class="card" :class="['t-' + i.type, { fav: i.favorite }]">
