@@ -12,6 +12,7 @@ App.components.ItemList = {
     isSoon: function (d) { var n = App.utils.daysUntil(d); return n !== null && n >= 0 && n <= 7; },
     safeUrl: function (u) { return /^https?:\/\//i.test(u || '') ? u : '#'; },
     host: function (u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return u; } },
+    shortUrl: function (u) { return (u || '').replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, ''); },
     confirmRemove: function (item) {
       if (window.confirm('¿Borrar "' + item.title + '"?')) this.$emit('remove', item);
     }
@@ -40,7 +41,7 @@ App.components.ItemList = {
 
             <template v-if="i.type === 'link'">
               <span class="card-title">{{ i.title }}</span>
-              <span class="card-sub">{{ host(i.url) }}</span>
+              <span class="card-sub">{{ shortUrl(i.url) }}</span>
             </template>
 
             <template v-else-if="i.type === 'countdown'">

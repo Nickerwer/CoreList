@@ -310,7 +310,8 @@ input[type="checkbox"] { accent-color: var(--accent); width: 16px; height: 16px;
 .rows .kind-ico svg, .rows .icon-link svg { width: 15px; height: 15px; }
 
 .rows .card-title { order: 1; font-size: 15px; }
-.rows .card-sub { order: 2; }
+.rows .card-sub { order: 2; max-width: 40ch; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rows .card-sub.note { white-space: pre-wrap; max-width: none; }
 .rows .count { order: 1; font-family: var(--font-body); font-size: 15px; font-weight: 600; }
 .rows .card-actions { order: 4; margin: 0 0 0 auto; }
 
