@@ -6,7 +6,7 @@ App.useView = function () {
   var KEY = 'notas-view';
   var saved = null;
   try { saved = localStorage.getItem(KEY); } catch (e) {}
-  var view = ref(saved === 'list' ? 'list' : 'cards');
+  var view = ref(saved === 'cards' ? 'cards' : 'list');
 
   function set(v) {
     view.value = v === 'cards' ? 'cards' : 'list';
