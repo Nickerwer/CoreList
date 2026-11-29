@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kinder Joy · One Piece</title>
+<style>
+  :root {
+    --bg: #0f1b2d;
+    --panel: #172742;
+    --panel-2: #1f3354;
+    --text: #f2ede0;
+    --muted: #93a3bd;
+    --accent: #f5b83d;
+    --ok: #3ecf8e;
+    --danger: #ef5b5b;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  [v-cloak] { display: none; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+  header {
+    display: flex; flex-wrap: wrap; gap: 12px;
+    align-items: center; justify-content: space-between;
+    padding: 16px 20px;
+    background: var(--panel);
+    border-bottom: 2px solid var(--accent);
+  }
+  h1 { margin: 0; font-size: 1.3rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .who { color: var(--muted); font-size: .85rem; }
+  main { max-width: 1100px; margin: 0 auto; padding: 20px; }
+
+  .btn {
+    background: var(--panel-2); color: var(--text);
+    border: 1px solid #2e4672; border-radius: 8px;
+    padding: 8px 14px; cursor: pointer; font-size: .9rem;
+  }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { background: var(--accent); color: #1a1a1a; border-color: var(--accent); font-weight: 600; }
+  .btn.danger { color: var(--danger); }
+  .btn:disabled { opacity: .5; cursor: default; }
+
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .stat { background: var(--panel); border-radius: var(--radius); padding: 12px; text-align: center; }
+  .stat b { display: block; font-size: 1.5rem; color: var(--accent); }
+  .stat span { font-size: .8rem; color: var(--muted); }
+
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+  input[type=text], input[type=email], input[type=password], input[type=number], input[type=search] {
+    background: var(--panel); color: var(--text);
+    border: 1px solid #2e4672; border-radius: 8px;
+    padding: 9px 12px; font-size: .95rem; width: 100%;
+  }
+  .toolbar input { flex: 1 1 200px; width: auto; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip { padding: 7px 12px; border-radius: 999px; border: 1px solid #2e4672; background: var(--panel); color: var(--muted); cursor: pointer; font-size: .85rem; }
+  .chip.on { background: var(--accent); color: #1a1a1a; border-color: var(--accent); font-weight: 600; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .card { background: var(--panel); border-radius: var(--radius); padding: 10px; position: relative; display: flex; flex-direction: column; gap: 6px; border: 2px solid transparent; }
+  .card.have { border-color: var(--ok); }
+  .thumb { aspect-ratio: 1; border-radius: 8px; background: var(--panel-2); display: grid; place-items: center; overflow: hidden; }
+  .thumb img { width: 100%; height: 100%; object-fit: contain; }
+  .card:not(.have) .thumb img { filter: grayscale(1); opacity: .4; }
+  .thumb .ph { font-size: 2rem; opacity: .4; }
+  .code { font-size: .75rem; color: var(--accent); font-weight: 700; letter-spacing: .5px; }
+  .name { font-size: .9rem; line-height: 1.2; min-height: 2.4em; }
+  .badge { position: absolute; top: 6px; right: 6px; background: var(--ok); color: #06251a; font-weight: 800; border-radius: 999px; padding: 2px 9px; font-size: .85rem; }
+  .qty { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 2px; }
+  .qty button { width: 32px; height: 32px; border-radius: 50%; border: 1px solid #2e4672; background: var(--panel-2); color: var(--text); font-size: 1.1rem; cursor: pointer; }
+  .qty button:hover { border-color: var(--accent); }
+  .qty b { min-width: 24px; text-align: center; font-size: 1.1rem; }
+  .row-actions { display: flex; gap: 6px; justify-content: center; }
+  .row-actions .btn { padding: 4px 10px; font-size: .8rem; }
+
+  .msg { text-align: center; color: var(--muted); padding: 30px 0; }
+  .err { color: var(--danger); font-size: .9rem; margin: 8px 0; }
+
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.65); display: grid; place-items: center; padding: 16px; z-index: 10; }
+  .modal { background: var(--panel); border-radius: var(--radius); padding: 20px; width: 100%; max-width: 400px; max-height: 90vh; overflow: auto; }
+  .modal h2 { margin: 0 0 14px; font-size: 1.1rem; }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: .8rem; color: var(--muted); margin-bottom: 4px; }
+  .preview { width: 90px; height: 90px; object-fit: contain; background: var(--panel-2); border-radius: 8px; margin-top: 8px; display: block; }
+  .modal-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 14px; }
+</style>
+</head>
+<body>
+<div id="app" v-cloak>
+
+  <header>
+    <h1>🏴‍☠️ Kinder Joy · One Piece</h1>
+    <div class="actions">
+      <template v-if="user">
+        <span class="who">{{ user.email }}</span>
+        <button class="btn primary" @click="openAdd">+ Añadir modelo</button>
+        <button class="btn" @click="logout">Salir</button>
+      </template>
+      <button v-else class="btn" @click="showLogin = true">Acceso</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="stats">
+      <div class="stat"><b>{{ stats.owned }}/{{ stats.total }}</b><span>Modelos que tengo</span></div>
+      <div class="stat"><b>{{ stats.missing }}</b><span>Me faltan</span></div>
+      <div class="stat"><b>{{ stats.pieces }}</b><span>Figuras en total</span></div>
+      <div class="stat"><b>{{ stats.dupes }}</b><span>Repetidos (sobrantes)</span></div>
+    </div>
+
+    <div class="toolbar">
+      <input type="search" v-model="search" placeholder="Buscar por nombre o código…">
+      <div class="chips">
+        <span class="chip" :class="{on: filter==='all'}" @click="filter='all'">Todos</span>
+        <span class="chip" :class="{on: filter==='have'}" @click="filter='have'">Los tengo</span>
+        <span class="chip" :class="{on: filter==='missing'}" @click="filter='missing'">Me faltan</span>
+        <span class="chip" :class="{on: filter==='dupes'}" @click="filter='dupes'">Repetidos</span>
+      </div>
+    </div>
+
+    <p class="err" v-if="error">{{ error }}</p>
+    <p class="msg" v-if="loading">Cargando…</p>
+    <p class="msg" v-else-if="!filtered.length">
+      {{ models.length ? 'Ningún modelo coincide con el filtro.' : 'Todavía no hay modelos.' }}
+    </p>
+
+    <div class="grid" v-if="!loading">
+      <div class="card" :class="{have: m.quantity > 0}" v-for="m in filtered" :key="m.id">
+        <span class="badge" v-if="m.quantity > 0">×{{ m.quantity }}</span>
+        <div class="thumb">
+          <img v-if="m.image_url" :src="m.image_url" :alt="m.name" loading="lazy">
+          <span v-else class="ph">🎁</span>
+        </div>
+        <div class="code">{{ m.code }}</div>
+        <div class="name">{{ m.name }}</div>
+
+        <template v-if="user">
+          <div class="qty">
+            <button @click="changeQty(m, -1)" :disabled="m.quantity <= 0">−</button>
+            <b>{{ m.quantity }}</b>
+            <button @click="changeQty(m, 1)">+</button>
+          </div>
+          <div class="row-actions">
+            <button class="btn" @click="openEdit(m)">Editar</button>
+            <button class="btn danger" @click="deleteModel(m)">Borrar</button>
+          </div>
+        </template>
+      </div>
+    </div>
+  </main>
+
+  <!-- Login -->
+  <div class="overlay" v-if="showLogin" @click.self="showLogin = false">
+    <form class="modal" @submit.prevent="login">
+      <h2>Acceso</h2>
+      <div class="field"><label>Email</label><input type="email" v-model="loginForm.email" required autocomplete="username"></div>
+      <div class="field"><label>Contraseña</label><input type="password" v-model="loginForm.password" required autocomplete="current-password"></div>
+      <p class="err" v-if="loginError">{{ loginError }}</p>
+      <div class="modal-actions">
+        <button type="button" class="btn" @click="showLogin = false">Cancelar</button>
+        <button class="btn primary" :disabled="loginBusy">{{ loginBusy ? 'Entrando…' : 'Entrar' }}</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Añadir / editar -->
+  <div class="overlay" v-if="showForm" @click.self="showForm = false">
+    <form class="modal" @submit.prevent="saveModel(false)">
+      <h2>{{ form.id ? 'Editar modelo' : 'Añadir modelo' }}</h2>
+      <div class="field"><label>Código</label><input type="text" v-model="form.code" required></div>
+      <div class="field"><label>Nombre</label><input type="text" v-model="form.name" required></div>
+      <div class="field"><label>Cantidad que tengo</label><input type="number" min="0" v-model="form.quantity"></div>
+      <div class="field">
+        <label>Imagen (se reduce automáticamente)</label>
+        <input type="file" accept="image/*" @change="onFile">
+        <img class="preview" v-if="preview" :src="preview" alt="">
+      </div>
+      <p class="err" v-if="formError">{{ formError }}</p>
+      <div class="modal-actions">
+        <button type="button" class="btn" @click="showForm = false">Cerrar</button>
+        <button type="button" class="btn" v-if="!form.id" :disabled="saving" @click="saveModel(true)">Guardar y añadir otro</button>
+        <button class="btn primary" :disabled="saving">{{ saving ? 'Guardando…' : 'Guardar' }}</button>
+      </div>
+    </form>
+  </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  // ====== CONFIGURACIÓN ======
+  const SUPABASE_URL = 'https://ynyhmahabdltukyznasa.supabase.co';
+  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlueWhtYWhhYmRsdHVreXpuYXNhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODUxNzE3NTAsImV4cCI6MjEwMDc0Nzc1MH0.bVdNy0Dq-jA26yvIR5Mbth3HBNC2cdOCZHlNOuuiMX0';
+  const TABLE = 'kjop_kinder_models';
+  const BUCKET = 'kinder';
+  // ===========================
+
+  const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const { createApp, ref, computed, onMounted } = Vue;
+
+  function resizeImage(file, max = 400) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => {
+        const scale = Math.min(1, max / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width * scale);
+        c.height = Math.round(img.height * scale);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        c.toBlob(b => b ? resolve(b) : reject(new Error('No se pudo procesar la imagen')), 'image/webp', 0.85);
+      };
+      img.onerror = () => reject(new Error('Imagen no válida'));
+      img.src = url;
+    });
+  }
+
+  createApp({
+    setup() {
+      const models = ref([]);
+      const loading = ref(true);
+      const error = ref('');
+      const user = ref(null);
+      const search = ref('');
+      const filter = ref('all');
+
+      const showLogin = ref(false);
+      const loginForm = ref({ email: '', password: '' });
+      const loginError = ref('');
+      const loginBusy = ref(false);
+
+      const showForm = ref(false);
+      const form = ref({});
+      const formError = ref('');
+      const saving = ref(false);
+      const preview = ref('');
+
+      const stats = computed(() => {
+        const total = models.value.length;
+        const owned = models.value.filter(m => m.quantity > 0).length;
+        const pieces = models.value.reduce((s, m) => s + m.quantity, 0);
+        const dupes = models.value.reduce((s, m) => s + Math.max(0, m.quantity - 1), 0);
+        return { total, owned, missing: total - owned, pieces, dupes };
+      });
+
+      const filtered = computed(() => {
+        const q = search.value.trim().toLowerCase();
+        return models.value.filter(m => {
+          if (q && !(m.name.toLowerCase().includes(q) || m.code.toLowerCase().includes(q))) return false;
+          if (filter.value === 'have') return m.quantity > 0;
+          if (filter.value === 'missing') return m.quantity === 0;
+          if (filter.value === 'dupes') return m.quantity > 1;
+          return true;
+        });
+      });
+
+      async function loadModels() {
+        const { data, error: e } = await db.from(TABLE).select('*').order('code', { ascending: true });
+        if (e) error.value = 'No se pudo cargar el listado: ' + e.message;
+        else { models.value = data; error.value = ''; }
+        loading.value = false;
+      }
+
+      async function login() {
+        loginBusy.value = true; loginError.value = '';
+        const { error: e } = await db.auth.signInWithPassword({
+          email: loginForm.value.email.trim(),
+          password: loginForm.value.password
+        });
+        loginBusy.value = false;
+        if (e) { loginError.value = 'Email o contraseña incorrectos'; return; }
+        showLogin.value = false;
+        loginForm.value.password = '';
+      }
+
+      async function logout() { await db.auth.signOut(); }
+
+      async function changeQty(m, delta) {
+        const prev = m.quantity;
+        const next = Math.max(0, prev + delta);
+        if (next === prev) return;
+        m.quantity = next;
+        const { error: e } = await db.from(TABLE).update({ quantity: next }).eq('id', m.id);
+        if (e) { m.quantity = prev; error.value = 'No se pudo actualizar: ' + e.message; }
+      }
+
+      function openAdd() {
+        form.value = { id: null, code: '', name: '', quantity: 1, image_url: null, file: null };
+        preview.value = ''; formError.value = ''; showForm.value = true;
+      }
+
+      function openEdit(m) {
+        form.value = { id: m.id, code: m.code, name: m.name, quantity: m.quantity, image_url: m.image_url, file: null };
+        preview.value = m.image_url || ''; formError.value = ''; showForm.value = true;
+      }
+
+      function onFile(ev) {
+        const f = ev.target.files[0];
+        form.value.file = f || null;
+        preview.value = f ? URL.createObjectURL(f) : (form.value.image_url || '');
+      }
+
+      async function saveModel(another) {
+        formError.value = '';
+        const code = (form.value.code || '').trim();
+        const name = (form.value.name || '').trim();
+        if (!code || !name) { formError.value = 'Código y nombre son obligatorios'; return; }
+        saving.value = true;
+        try {
+          let image_url = form.value.image_url || null;
+          if (form.value.file) {
+            const blob = await resizeImage(form.value.file);
+            const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.webp`;
+            const { error: upErr } = await db.storage.from(BUCKET).upload(path, blob, { contentType: 'image/webp' });
+            if (upErr) throw upErr;
+            image_url = db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+          }
+          const row = { code, name, image_url, quantity: Math.max(0, parseInt(form.value.quantity) || 0) };
+          const { error: e } = form.value.id
+            ? await db.from(TABLE).update(row).eq('id', form.value.id)
+            : await db.from(TABLE).insert(row);
+          if (e) throw e;
+          await loadModels();
+          if (another) openAdd(); else showForm.value = false;
+        } catch (e) {
+          formError.value = e.code === '23505' ? 'Ya existe un modelo con ese código' : (e.message || 'Error al guardar');
+        } finally {
+          saving.value = false;
+        }
+      }
+
+      async function deleteModel(m) {
+        if (!confirm(`¿Borrar "${m.code} · ${m.name}"?`)) return;
+        const { error: e } = await db.from(TABLE).delete().eq('id', m.id);
+        if (e) error.value = 'No se pudo borrar: ' + e.message;
+        else models.value = models.value.filter(x => x.id !== m.id);
+      }
+
+      onMounted(async () => {
+        const { data } = await db.auth.getSession();
+        user.value = data.session ? data.session.user : null;
+        db.auth.onAuthStateChange((_ev, session) => { user.value = session ? session.user : null; });
+        loadModels();
+      });
+
+      return {
+        models, loading, error, user, search, filter, stats, filtered,
+        showLogin, loginForm, loginError, loginBusy, login, logout,
+        showForm, form, formError, saving, preview,
+        changeQty, openAdd, openEdit, onFile, saveModel, deleteModel
+      };
+    }
+  }).mount('#app');
+</script>
+</body>
+</html>
