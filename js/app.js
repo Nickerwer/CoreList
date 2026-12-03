@@ -11,12 +11,17 @@
       var skin = App.useSkin();
       var view = App.useView();
       var scroll = App.useScrollTop();
+      var collapsed = App.useCollapsed();
 
       var editing = ref(null);      // null = nuevo, objeto = editando
       var formOpen = ref(false);
       var saving = ref(false);
       var formError = ref('');
       var editMode = ref(false);    // muestra editar / borrar / favorito (solo con sesión)
+
+      var catEditing = ref(null);
+      var catSaving = ref(false);
+      var catFormError = ref('');
 
       // Se pueden modificar elementos solo con sesión iniciada y el modo edición activado
       var canEdit = computed(function () { return !!auth.user.value && editMode.value; });
@@ -29,7 +34,7 @@
 
       // Si se cierra sesión: se cierra el formulario y se desactiva el modo edición
       watch(auth.user, function (u) {
-        if (!u) { formOpen.value = false; editMode.value = false; }
+        if (!u) { formOpen.value = false; editMode.value = false; catEditing.value = null; }
       });
 
       function toggleEdit() { if (auth.user.value) editMode.value = !editMode.value; }
@@ -63,6 +68,22 @@
         cats.move(id, dir, f.groups.value.map(function (g) { return g.id; }));
       }
 
+      function openEditCategory(g) {
+        if (!canEdit.value) return;
+        catFormError.value = '';
+        catEditing.value = cats.list.value.filter(function (c) { return c.id === g.id; })[0] || null;
+      }
+      function closeCategory() { catEditing.value = null; }
+      function saveCategory(data) {
+        catSaving.value = true;
+        catFormError.value = '';
+        cats.update(catEditing.value.id, data).then(function () {
+          catEditing.value = null;
+        }).catch(function (e) {
+          catFormError.value = e.message || 'Error al guardar';
+        }).then(function () { catSaving.value = false; });
+      }
+
       return {
         user: auth.user, ready: auth.ready, authBusy: auth.busy, authError: auth.error,
         login: auth.login, logout: auth.logout, canEdit: canEdit, editMode: editMode, toggleEdit: toggleEdit,
@@ -76,7 +97,10 @@
         view: view.view, setView: view.set,
         showTop: scroll.visible, toTop: scroll.toTop,
         editing: editing, formOpen: formOpen, saving: saving, formError: formError,
-        openNew: openNew, openEdit: openEdit, closeForm: closeForm, save: save, remove: remove
+        openNew: openNew, openEdit: openEdit, closeForm: closeForm, save: save, remove: remove,
+        collapsed: collapsed.map, toggleCollapse: collapsed.toggle, forceOpen: f.filtering,
+        catEditing: catEditing, catSaving: catSaving, catFormError: catFormError,
+        openEditCategory: openEditCategory, closeCategory: closeCategory, saveCategory: saveCategory,
       };
     }
   });

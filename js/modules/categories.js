@@ -47,14 +47,31 @@ App.useCategories = function () {
     var a = full.findIndex(function (c) { return c.id === visibleIds[i]; });
     var b = full.findIndex(function (c) { return c.id === visibleIds[j]; });
     var tmp = full[a]; full[a] = full[b]; full[b] = tmp;
-    full = full.map(function (c, k) { return { id: c.id, name: c.name, position: k }; });
-
+    full = full.map(function (c, k) { return Object.assign({}, c, { position: k }); });
+   
     var prev = list.value;
     error.value = '';
-    list.value = full;                       // optimista
-    return App.api.categories.saveOrder(full).catch(function (e) {
+    list.value = full;
+    var rows = full.map(function (c) { return { id: c.id, name: c.name, position: c.position }; });
+    return App.api.categories.saveOrder(rows).catch(function (e) {
       list.value = prev;
       error.value = e.message || String(e);
+    });
+  }
+
+  function update(id, data) {
+    var n = (data.name || '').trim();
+    var low = n.toLowerCase();
+    var dup = list.value.filter(function (c) { return c.id !== id && c.name.toLowerCase() === low; })[0];
+    if (dup) return Promise.reject(new Error('Ya existe una categoría con ese nombre.'));
+    var payload = {
+      name: n,
+      color: /^#[0-9a-f]{6}$/i.test(data.color || '') ? data.color : null,
+      icon: (data.icon || '').trim() || null
+    };
+    return App.api.categories.update(id, payload).then(function (row) {
+      list.value = list.value.map(function (c) { return c.id === row.id ? row : c; });
+      return row;
     });
   }
 
@@ -64,5 +81,5 @@ App.useCategories = function () {
     return c ? c.id : null;
   }
 
-  return { list: list, loading: loading, error: error, load: load, create: create, remove: remove, move: move, defaultId: defaultId };
+  return { list: list, loading: loading, error: error, load: load, create: create, remove: remove, move: move, defaultId: defaultId, update: update };
 };

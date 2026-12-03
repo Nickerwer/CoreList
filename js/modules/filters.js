@@ -19,22 +19,25 @@ App.useFilters = function (items, categories, showEmpty) {
     });
   });
 
+  var filtering = computed(function () {
+    return !!(search.value.trim() || category.value !== '' || onlyFavs.value);
+  });
+
   // [{id, name, items:[...]}] siguiendo el orden (position) de la tabla; favoritos primero
   var groups = computed(function () {
     var map = {};
     filtered.value.forEach(function (i) { (map[i.category_id] = map[i.category_id] || []).push(i); });
-    var filtering = !!(search.value.trim() || category.value !== '' || onlyFavs.value);
     var out = [];
     categories.value.forEach(function (c) {
       var list = (map[c.id] || []).slice().sort(function (a, b) { return (b.favorite ? 1 : 0) - (a.favorite ? 1 : 0); });
-      if (!list.length && (filtering || !showEmpty.value)) return;
-      if (filtering && category.value !== '' && String(c.id) !== String(category.value)) return;
-      out.push({ id: c.id, name: c.name, items: list });
+      if (!list.length && (filtering.value || !showEmpty.value)) return;
+      if (filtering.value && category.value !== '' && String(c.id) !== String(category.value)) return;
+      out.push({ id: c.id, name: c.name, color: c.color, icon: c.icon, items: list });
     });
     return out;
   });
 
   function reset() { search.value = ''; category.value = ''; onlyFavs.value = false; }
 
-  return { search: search, category: category, onlyFavs: onlyFavs, filtered: filtered, groups: groups, reset: reset };
+  return { search: search, category: category, onlyFavs: onlyFavs, filtered: filtered, groups: groups, reset: reset, filtering: filtering };
 };

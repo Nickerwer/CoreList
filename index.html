@@ -52,7 +52,11 @@
         @edit="openEdit"
         @remove="remove"
         @remove-category="removeCategory"
-        @move-category="moveCategory">
+        @move-category="moveCategory"
+        :collapsed="collapsed"
+        :force-open="forceOpen"
+        @toggle-collapse="toggleCollapse"
+        @edit-category="openEditCategory">
       </item-list>
     </main>
 
@@ -65,6 +69,15 @@
       :error="formError"
       @save="save"
       @cancel="closeForm"></item-form>
+
+    <category-form
+      v-if="catEditing"
+      :key="catEditing.id"
+      :category="catEditing"
+      :saving="catSaving"
+      :error="catFormError"
+      @save="saveCategory"
+      @cancel="closeCategory"></category-form>
 
     <button class="to-top" v-show="showTop" @click="toTop" title="Subir arriba">↑</button>
   </div>
@@ -89,6 +102,7 @@
   <script src="js/modules/skin.js"></script>
   <script src="js/modules/view.js"></script>
   <script src="js/modules/scroll.js"></script>
+  <script src="js/modules/collapsed.js"></script>
 
   <!-- Componentes -->
   <script src="js/components/ItemIcon.js"></script>
@@ -97,7 +111,7 @@
   <script src="js/components/FilterBar.js"></script>
   <script src="js/components/ItemList.js"></script>
   <script src="js/components/ItemForm.js"></script>
-  <script src="js/modules/categories.js"></script>
+  <script src="js/components/CategoryForm.js"></script>
 
   <!-- Arranque -->
   <script src="js/app.js"></script>

@@ -54,7 +54,8 @@ App.providers.php = (function () {
       remove: function (id) { return req('categories.php?id=' + encodeURIComponent(id), 'DELETE').then(function () { return true; }); },
       saveOrder: function (rows) {
         return req('categories.php', 'PUT', { order: rows.map(function (r) { return r.id; }) }).then(function () { return true; });
-      }
+      },
+      update: function (id, data) { return req('categories.php?id=' + encodeURIComponent(id), 'PUT', data); }
     },
   };
 })();

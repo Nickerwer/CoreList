@@ -83,6 +83,12 @@ App.providers.supabase = (function () {
           if (res.error) throw new Error(res.error.message);
           return true;
         });
+      },
+      update: function (id, data) {
+        return client().from(App.config.tables.categories).update(data).eq('id', id).select().single().then(function (res) {
+          if (res.error) throw new Error(res.error.code === '23505' ? 'Ya existe una categoría con ese nombre.' : res.error.message);
+          return res.data;
+        });
       }
     },
   };
