@@ -50,7 +50,11 @@ App.providers.php = (function () {
     },
     categories: {
       list: function () { return req('categories.php', 'GET'); },
-      saveOrder: function (names) { return req('categories.php', 'PUT', { order: names }).then(function () { return true; }); }
+      create: function (data) { return req('categories.php', 'POST', data); },
+      remove: function (id) { return req('categories.php?id=' + encodeURIComponent(id), 'DELETE').then(function () { return true; }); },
+      saveOrder: function (rows) {
+        return req('categories.php', 'PUT', { order: rows.map(function (r) { return r.id; }) }).then(function () { return true; });
+      }
     },
   };
 })();

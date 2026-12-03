@@ -7,7 +7,7 @@ App.useItems = function () {
   var loading = ref(false);
   var error = ref('');
 
-  var FIELDS = ['type', 'title', 'url', 'note', 'target_date', 'category', 'favorite'];
+  var FIELDS = ['type', 'title', 'url', 'note', 'target_date', 'category_id', 'favorite'];
 
   function clean(data) {
     var out = {};
@@ -17,7 +17,6 @@ App.useItems = function () {
       out[f] = v === undefined ? null : v;
     });
     out.favorite = !!data.favorite;
-    out.category = out.category || App.config.defaultCategory;
     // Campos que no aplican al tipo se vacían
     if (out.type !== 'link') out.url = null;
     if (out.type !== 'note') out.note = null;

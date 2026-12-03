@@ -7,17 +7,11 @@ App.components.ItemForm = {
   emits: ['save', 'cancel'],
   data: function () {
     var it = this.item || {};
-    var def = App.config.defaultCategory;
-    var opts = (this.categories || []).slice();
-    if (opts.indexOf(def) === -1) opts.push(def);
-    opts.sort(function (a, b) { return a.localeCompare(b, 'es'); });
-    var current = it.category || def;
-    if (opts.indexOf(current) === -1) opts.push(current);
-
+    var cats = this.categories || [];
+    var def = cats.filter(function (c) { return c.name.toLowerCase() === App.config.defaultCategory.toLowerCase(); })[0] || cats[0];
     return {
       NEW: '__nueva__',
-      options: opts,
-      catChoice: current,
+      catChoice: it.category_id || (def ? def.id : '__nueva__'),
       newCat: '',
       form: {
         id: it.id || null,
@@ -32,8 +26,10 @@ App.components.ItemForm = {
   },
   methods: {
     submit: function () {
+      var isNew = this.catChoice === this.NEW;
       var data = Object.assign({}, this.form, {
-        category: this.catChoice === this.NEW ? this.newCat.trim() : this.catChoice
+        category_id: isNew ? null : this.catChoice,
+        newCategory: isNew ? this.newCat.trim() : null
       });
       this.$emit('save', data);
     }
@@ -58,7 +54,7 @@ App.components.ItemForm = {
 
         <label>Categoría
           <select v-model="catChoice">
-            <option v-for="c in options" :key="c" :value="c">{{ c }}</option>
+            <option v-for="c in categories" :key="c.id" :value="c.id">{{ c.name }}</option>
             <option :value="NEW">+ Nueva categoría…</option>
           </select>
         </label>

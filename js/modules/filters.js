@@ -1,42 +1,40 @@
-/* Filtros: texto, categoría y solo favoritos. Agrupa el resultado por categoría. */
+/* Filtros: texto, categoría (id) y solo favoritos. Agrupa por categoría en el orden de la tabla. */
 window.App = window.App || {};
 
-App.useFilters = function (items, compare) {
+App.useFilters = function (items, categories, showEmpty) {
   var ref = Vue.ref, computed = Vue.computed;
   var search = ref('');
   var category = ref('');
   var onlyFavs = ref(false);
 
-  var categories = computed(function () {
-    var set = {};
-    items.value.forEach(function (i) { set[i.category] = true; });
-    return Object.keys(set).sort(function (a, b) { return a.localeCompare(b, 'es'); });
-  });
-
   var filtered = computed(function () {
     var q = App.utils.normalize(search.value.trim());
+    var cat = category.value === '' ? null : String(category.value);
     return items.value.filter(function (i) {
       if (onlyFavs.value && !i.favorite) return false;
-      if (category.value && i.category !== category.value) return false;
+      if (cat !== null && String(i.category_id) !== cat) return false;
       if (!q) return true;
-      var hay = App.utils.normalize([i.title, i.url, i.note, i.category].join(' '));
+      var hay = App.utils.normalize([i.title, i.url, i.note].join(' '));
       return hay.indexOf(q) !== -1;
     });
   });
 
-  // [{name, items:[...]}] con favoritos primero dentro de cada categoría
+  // [{id, name, items:[...]}] siguiendo el orden (position) de la tabla; favoritos primero
   var groups = computed(function () {
     var map = {};
-    filtered.value.forEach(function (i) {
-      (map[i.category] = map[i.category] || []).push(i);
+    filtered.value.forEach(function (i) { (map[i.category_id] = map[i.category_id] || []).push(i); });
+    var filtering = !!(search.value.trim() || category.value !== '' || onlyFavs.value);
+    var out = [];
+    categories.value.forEach(function (c) {
+      var list = (map[c.id] || []).slice().sort(function (a, b) { return (b.favorite ? 1 : 0) - (a.favorite ? 1 : 0); });
+      if (!list.length && (filtering || !showEmpty.value)) return;
+      if (filtering && category.value !== '' && String(c.id) !== String(category.value)) return;
+      out.push({ id: c.id, name: c.name, items: list });
     });
-    return Object.keys(map).sort(compare || function (a, b) { return a.localeCompare(b, 'es'); }).map(function (name) {
-      var list = map[name].slice().sort(function (a, b) { return (b.favorite ? 1 : 0) - (a.favorite ? 1 : 0); });
-      return { name: name, items: list };
-    });
+    return out;
   });
 
   function reset() { search.value = ''; category.value = ''; onlyFavs.value = false; }
 
-  return { search: search, category: category, onlyFavs: onlyFavs, categories: categories, filtered: filtered, groups: groups, reset: reset };
+  return { search: search, category: category, onlyFavs: onlyFavs, filtered: filtered, groups: groups, reset: reset };
 };

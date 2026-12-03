@@ -66,9 +66,20 @@ App.providers.supabase = (function () {
       list: function () {
         return client().from(App.config.tables.categories).select('*').order('position', { ascending: true }).then(check);
       },
-      saveOrder: function (names) {
-        var rows = names.map(function (n, i) { return { name: n, position: i }; });
-        return client().from(App.config.tables.categories).upsert(rows).then(function (res) {
+      create: function (data) {
+        return client().from(App.config.tables.categories).insert(data).select().single().then(check);
+      },
+      remove: function (id) {
+        return client().from(App.config.tables.categories).delete().eq('id', id).then(function (res) {
+          if (res.error) {
+            // 23503 = clave foránea: la categoría aún tiene elementos
+            throw new Error(res.error.code === '23503' ? 'La categoría tiene elementos; muévelos o bórralos primero.' : res.error.message);
+          }
+          return true;
+        });
+      },
+      saveOrder: function (rows) {   // [{id, name, position}]
+        return client().from(App.config.tables.categories).upsert(rows, { onConflict: 'id' }).then(function (res) {
           if (res.error) throw new Error(res.error.message);
           return true;
         });

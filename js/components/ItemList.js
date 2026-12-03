@@ -4,7 +4,7 @@ App.components = App.components || {};
 
 App.components.ItemList = {
   props: ['groups', 'canEdit', 'view'],
-  emits: ['toggle-fav', 'edit', 'remove', 'move-category'],
+  emits: ['toggle-fav', 'edit', 'remove', 'move-category', 'remove-category'],
   methods: {
     kindLabel: function (t) { return t === 'link' ? 'Enlace' : (t === 'countdown' ? 'Cuenta atrás' : 'Nota'); },
     countdown: function (d) { return App.utils.countdownText(d); },
@@ -15,18 +15,22 @@ App.components.ItemList = {
     shortUrl: function (u) { return (u || '').replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, ''); },
     confirmRemove: function (item) {
       if (window.confirm('¿Borrar "' + item.title + '"?')) this.$emit('remove', item);
+    },
+    confirmRemoveCategory: function (g) {
+      if (window.confirm('¿Borrar la categoría "' + g.name + '"?')) this.$emit('remove-category', g);
     }
   },
   template: `
     <div class="list">
       <p class="empty" v-if="!groups.length">No hay elementos que mostrar.</p>
 
-      <section v-for="(g, gi) in groups" :key="g.name" class="group">
+      <section v-for="(g, gi) in groups" :key="g.id" class="group">
         <h2>{{ g.name }}<small>({{ g.items.length }})</small>
           <span class="cat-move" v-if="canEdit">
-            <button class="link" :disabled="gi === 0" @click="$emit('move-category', g.name, -1)" title="Subir categoría">↑</button>
-            <button class="link" :disabled="gi === groups.length - 1" @click="$emit('move-category', g.name, 1)" title="Bajar categoría">↓</button>
+            <button class="link" :disabled="gi === 0" @click="$emit('move-category', g.id, -1)" title="Subir categoría">↑</button>
+            <button class="link" :disabled="gi === groups.length - 1" @click="$emit('move-category', g.id, 1)" title="Bajar categoría">↓</button>
           </span>
+          <button v-if="canEdit && !g.items.length" class="link danger" @click="confirmRemoveCategory(g)">borrar categoría</button>
         </h2>
 
         <ul :class="view === 'list' ? 'rows' : 'cards'">

@@ -6,8 +6,7 @@
     setup: function () {
       var auth = App.useAuth();
       var store = App.useItems();
-      var cat = App.useCategoryOrder();
-      var f = App.useFilters(store.items, cat.compare);
+      var cats = App.useCategories();
       var theme = App.useTheme();
       var skin = App.useSkin();
       var view = App.useView();
@@ -21,9 +20,11 @@
 
       // Se pueden modificar elementos solo con sesión iniciada y el modo edición activado
       var canEdit = computed(function () { return !!auth.user.value && editMode.value; });
+      var f = App.useFilters(store.items, cats.list, canEdit);
 
       // El listado es público: se carga siempre, haya sesión o no.
-      store.load(); cat.load();
+      store.load();
+      cats.load();
       auth.init();
 
       // Si se cierra sesión: se cierra el formulario y se desactiva el modo edición
@@ -40,34 +41,36 @@
       function save(data) {
         saving.value = true;
         formError.value = '';
-        store.save(data).then(function () {
+        var prep = data.newCategory
+          ? cats.create(data.newCategory).then(function (c) { data.category_id = c.id; })
+          : Promise.resolve();
+        prep.then(function () {
+          return store.save(data);
+        }).then(function () {
           formOpen.value = false;
         }).catch(function (e) {
           formError.value = e.message || 'Error al guardar';
         }).then(function () { saving.value = false; });
       }
 
+      function removeCategory(g) { cats.remove(g.id); }
+
       function remove(item) { store.remove(item.id).catch(function () {}); }
 
       // Mueve una categoría una posición entre las visibles (dir: -1 sube, +1 baja)
-      function moveCategory(name, dir) {
+      function moveCategory(id, dir) {
         if (!canEdit.value) return;
-        var names = f.groups.value.map(function (g) { return g.name; });
-        var i = names.indexOf(name), j = i + dir;
-        if (i < 0 || j < 0 || j >= names.length) return;
-        var full = f.categories.value.slice().sort(cat.compare);
-        var a = full.indexOf(names[i]), b = full.indexOf(names[j]);
-        var tmp = full[a]; full[a] = full[b]; full[b] = tmp;
-        cat.save(full);
+        cats.move(id, dir, f.groups.value.map(function (g) { return g.id; }));
       }
 
       return {
         user: auth.user, ready: auth.ready, authBusy: auth.busy, authError: auth.error,
         login: auth.login, logout: auth.logout, canEdit: canEdit, editMode: editMode, toggleEdit: toggleEdit,
-        loading: store.loading, 
-        storeError: computed(function () { return store.error.value || cat.error.value; }),
-        moveCategory: moveCategory, toggleFav: store.toggleFavorite,
-        search: f.search, category: f.category, onlyFavs: f.onlyFavs, categories: f.categories, groups: f.groups,
+        loading: computed(function () { return store.loading.value || cats.loading.value; }), 
+        storeError: computed(function () { return store.error.value || cats.error.value; }),
+        removeCategory: removeCategory, moveCategory: moveCategory, 
+        toggleFav: store.toggleFavorite,
+        search: f.search, category: f.category, onlyFavs: f.onlyFavs, categories: cats.list, groups: f.groups,
         dark: theme.dark, toggleTheme: theme.toggle,
         skin: skin.skin, skins: skin.skins, setSkin: skin.set,
         view: view.view, setView: view.set,

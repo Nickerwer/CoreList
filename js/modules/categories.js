@@ -1,41 +1,68 @@
-/* Orden de las categorías. Las que no tienen posición guardada van al final, por orden alfabético. */
+/* Categorías (tabla CoreList_categories): lista ordenada, alta, borrado y reordenación. */
 window.App = window.App || {};
 
-App.useCategoryOrder = function () {
-  var ref = Vue.ref, computed = Vue.computed;
-  var order = ref([]);     // nombres en orden
+App.useCategories = function () {
+  var ref = Vue.ref;
+  var list = ref([]);        // [{id, name, position}] ordenadas por position
+  var loading = ref(false);
   var error = ref('');
 
-  var index = computed(function () {
-    var m = {};
-    order.value.forEach(function (n, i) { m[n] = i; });
-    return m;
-  });
-
-  function compare(a, b) {
-    var pa = index.value.hasOwnProperty(a) ? index.value[a] : 1e9;
-    var pb = index.value.hasOwnProperty(b) ? index.value[b] : 1e9;
-    if (pa !== pb) return pa - pb;
-    return a.localeCompare(b, 'es');
+  function sorted(rows) {
+    return (rows || []).slice().sort(function (a, b) { return a.position - b.position; });
   }
 
   function load() {
-    if (!App.api.categories) return Promise.resolve();
+    loading.value = true;
     return App.api.categories.list().then(function (rows) {
-      order.value = (rows || []).slice().sort(function (a, b) { return a.position - b.position; })
-        .map(function (r) { return r.name; });
-    }).catch(function () { /* sin tabla: se usa el orden alfabético */ });
+      list.value = sorted(rows);
+    }).catch(function (e) { error.value = e.message; })
+      .then(function () { loading.value = false; });
   }
 
-  function save(names) {
-    var prev = order.value;
+  // Si ya existe (sin distinguir mayúsculas) devuelve la existente; si no, va la última
+  function create(name) {
+    var n = (name || '').trim();
+    var low = n.toLowerCase();
+    var found = list.value.filter(function (c) { return c.name.toLowerCase() === low; })[0];
+    if (found) return Promise.resolve(found);
+    var pos = list.value.reduce(function (m, c) { return Math.max(m, c.position); }, -1) + 1;
+    return App.api.categories.create({ name: n, position: pos }).then(function (row) {
+      list.value = list.value.concat([row]);
+      return row;
+    });
+  }
+
+  function remove(id) {
     error.value = '';
-    order.value = names.slice();            // optimista
-    return App.api.categories.saveOrder(names).catch(function (e) {
-      order.value = prev;
+    return App.api.categories.remove(id).then(function () {
+      list.value = list.value.filter(function (c) { return c.id !== id; });
+    }).catch(function (e) { error.value = e.message; });
+  }
+
+  // Mueve una categoría una posición entre las visibles (dir: -1 sube, +1 baja)
+  function move(id, dir, visibleIds) {
+    var i = visibleIds.indexOf(id), j = i + dir;
+    if (i < 0 || j < 0 || j >= visibleIds.length) return Promise.resolve();
+    var full = list.value.slice();
+    var a = full.findIndex(function (c) { return c.id === visibleIds[i]; });
+    var b = full.findIndex(function (c) { return c.id === visibleIds[j]; });
+    var tmp = full[a]; full[a] = full[b]; full[b] = tmp;
+    full = full.map(function (c, k) { return { id: c.id, name: c.name, position: k }; });
+
+    var prev = list.value;
+    error.value = '';
+    list.value = full;                       // optimista
+    return App.api.categories.saveOrder(full).catch(function (e) {
+      list.value = prev;
       error.value = e.message || String(e);
     });
   }
 
-  return { order: order, error: error, compare: compare, load: load, save: save };
+  function defaultId() {
+    var def = App.config.defaultCategory.toLowerCase();
+    var c = list.value.filter(function (x) { return x.name.toLowerCase() === def; })[0] || list.value[0];
+    return c ? c.id : null;
+  }
+
+  return { list: list, loading: loading, error: error, load: load, create: create, remove: remove, move: move, defaultId: defaultId };
 };
