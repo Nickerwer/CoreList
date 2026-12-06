@@ -145,8 +145,6 @@ input[type="checkbox"] { accent-color: var(--accent); width: 16px; height: 16px;
 .link { font: inherit; background: none; border: none; color: var(--muted); cursor: pointer; padding: 0; }
 .link:hover { color: var(--accent); }
 .link.danger:hover { color: var(--danger); }
-.link-btns { display: inline-flex; gap: 6px; flex: none; }
-button.icon-link { font: inherit; padding: 0; cursor: pointer; }
 
 .msg { color: var(--muted); }
 .msg.error { color: var(--danger); }
@@ -289,9 +287,11 @@ button.icon-link { font: inherit; padding: 0; cursor: pointer; }
 .cards .star.ghost { display: none; }              /* sin favorito: el texto sale directamente */
 
 .cards .card-title { grid-column: 2; grid-row: 1; align-self: center; }
-.cards .kind-ico, .cards .link-btns { grid-column: 3; grid-row: 1; align-self: center; margin-left: 10px; }
+.cards .kind-ico, .cards .icon-link { grid-column: 3; grid-row: 1; align-self: center; margin-left: 10px; }
 
 .cards .card-sub, .cards .count, .cards .card-actions { grid-column: 2 / 4; }
+
+.t-link .card-sub { cursor: pointer; }
 
 /* Vista de listado simple: mismas tarjetas, pero en filas */
 .rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
@@ -311,11 +311,10 @@ button.icon-link { font: inherit; padding: 0; cursor: pointer; }
 .rows .star.ghost { display: none; }
 
 /* icono de tipo: a la derecha del todo */
-.rows .kind-ico, .rows .link-btns { order: 5; flex: none; }
-.rows .kind-ico { width: 24px; height: 24px; }
-.rows .link-btns .icon-link { width: 24px; height: 24px; }
+.rows .kind-ico, .rows .icon-link { order: 5; flex: none; }
+.rows .kind-ico, .rows .icon-link { width: 24px; height: 24px; }
 .rows .card:not(:has(.card-actions)) .kind-ico,
-.rows .card:not(:has(.card-actions)) .link-btns { margin-left: auto; }
+.rows .card:not(:has(.card-actions)) .icon-link { margin-left: auto; }
 .rows .kind-ico svg, .rows .icon-link svg { width: 15px; height: 15px; }
 
 .rows .card-title { order: 1; font-size: 15px; }

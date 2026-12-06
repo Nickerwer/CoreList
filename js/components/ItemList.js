@@ -13,7 +13,6 @@ App.components.ItemList = {
     safeUrl: function (u) { return /^https?:\/\//i.test(u || '') ? u : '#'; },
     host: function (u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return u; } },
     shortUrl: function (u) { return (u || '').replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, ''); },
-    data: function () { return { copiedId: null }; },
     confirmRemove: function (item) {
       if (window.confirm('¿Borrar "' + item.title + '"?')) this.$emit('remove', item);
     },
@@ -21,18 +20,14 @@ App.components.ItemList = {
       if (window.confirm('¿Borrar la categoría "' + g.name + '"?')) this.$emit('remove-category', g);
     },
     copyUrl: function (item) {
-      var self = this, url = item.url || '';
-      function done() {
-        self.copiedId = item.id;
-        setTimeout(function () { if (self.copiedId === item.id) self.copiedId = null; }, 1500);
-      }
+      var url = item.url || '';
       if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(url).then(done);
+        navigator.clipboard.writeText(url);
       } else {
         var ta = document.createElement('textarea');
         ta.value = url; ta.style.position = 'fixed'; ta.style.opacity = '0';
         document.body.appendChild(ta); ta.select();
-        try { document.execCommand('copy'); done(); } catch (e) {}
+        try { document.execCommand('copy'); } catch (e) {}
         document.body.removeChild(ta);
       }
     },
@@ -58,12 +53,7 @@ App.components.ItemList = {
         <ul v-if="isOpen(g)" :class="view === 'list' ? 'rows' : 'cards'">
           <li v-for="i in g.items" :key="i.id" class="card" :class="['t-' + i.type, { fav: i.favorite }]">
             <div class="card-top">
-              <span v-if="i.type === 'link'" class="link-btns">
-                <button type="button" class="icon-link" @click="copyUrl(i)" :title="copiedId === i.id ? 'Copiada' : 'Copiar URL'" :aria-label="'Copiar URL: ' + i.title">
-                  <item-icon :type="copiedId === i.id ? 'check' : 'copy'"></item-icon>
-                </button>
-                <a class="icon-link" :href="safeUrl(i.url)" target="_blank" rel="noopener noreferrer" :title="'Abrir ' + host(i.url)" :aria-label="'Abrir enlace: ' + i.title"><item-icon type="link"></item-icon></a>
-              </span>
+              <a v-if="i.type === 'link'" class="icon-link" :href="safeUrl(i.url)" target="_blank" rel="noopener noreferrer" :title="'Abrir ' + host(i.url)" :aria-label="'Abrir enlace: ' + i.title"><item-icon type="link"></item-icon></a>
               <span v-else class="kind-ico" :title="kindLabel(i.type)" role="img" :aria-label="kindLabel(i.type)"><item-icon :type="i.type"></item-icon></span>
               <button v-if="canEdit" class="star" :class="{ on: i.favorite }" @click="$emit('toggle-fav', i)" :title="i.favorite ? 'Quitar favorito' : 'Marcar favorito'">{{ i.favorite ? '★' : '☆' }}</button>
               <span v-else-if="i.favorite" class="star on static" title="Favorito">★</span>
@@ -72,7 +62,7 @@ App.components.ItemList = {
 
             <template v-if="i.type === 'link'">
               <span class="card-title">{{ i.title }}</span>
-              <span class="card-sub">{{ shortUrl(i.url) }}</span>
+              <span class="card-sub" @click="copyUrl(i)">{{ shortUrl(i.url) }}</span>
             </template>
 
             <template v-else-if="i.type === 'countdown'">
