@@ -41,7 +41,9 @@ App.components.ItemList = {
       <section v-for="(g, gi) in groups" :key="g.id" class="group" :style="catStyle(g)">
         <h2>
           <button class="link fold" @click="$emit('toggle-collapse', g.id)" :aria-expanded="isOpen(g)" :title="isOpen(g) ? 'Plegar' : 'Desplegar'">{{ isOpen(g) ? '▾' : '▸' }}</button>
-          <span class="cat-ico" v-if="g.icon">{{ g.icon }}</span>{{ g.name }}<small>({{ g.items.length }})</small>
+          <button class="cat-title" @click="$emit('toggle-collapse', g.id)" :aria-expanded="isOpen(g)">
+            <span class="cat-ico" v-if="g.icon">{{ g.icon }}</span>{{ g.name }}<small>({{ g.items.length }})</small>
+          </button>
           <span class="cat-move" v-if="canEdit">
             <button class="link" :disabled="gi === 0" @click="$emit('move-category', g.id, -1)" title="Subir categoría">↑</button>
             <button class="link" :disabled="gi === groups.length - 1" @click="$emit('move-category', g.id, 1)" title="Bajar categoría">↓</button>
