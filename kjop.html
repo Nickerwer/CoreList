@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" type="image/svg+xml" href="kjop-favicon-pirata.svg">
 <title>Kinder Joy · One Piece</title>
+<link rel="icon" type="image/svg+xml" href="kjop-favicon-pirata.svg">
 <style>
   :root {
     --bg: #0f1b2d;
@@ -70,26 +70,46 @@
   .thumb img { width: 100%; height: 100%; object-fit: contain; }
   .card:not(.have) .thumb img { filter: grayscale(1); opacity: .4; }
   .thumb .ph { font-size: 2rem; opacity: .4; }
+  .code-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 20px; }
   .code { font-size: .75rem; color: var(--accent); font-weight: 700; letter-spacing: .5px; }
+  .info-btn {
+    width: 20px; height: 20px; padding: 0; line-height: 1;
+    border-radius: 50%; border: 1px solid #2e4672; background: var(--panel-2);
+    color: var(--accent); font: italic 700 .8rem Georgia, serif; cursor: pointer;
+    display: grid; place-items: center;
+  }
+  .info-btn:hover { border-color: var(--accent); }
   .name { font-size: .9rem; line-height: 1.2; min-height: 2.4em; }
   .badge { position: absolute; top: 6px; right: 6px; background: var(--ok); color: #06251a; font-weight: 800; border-radius: 999px; padding: 2px 9px; font-size: .85rem; }
   .qty { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 2px; }
   .qty button { width: 32px; height: 32px; border-radius: 50%; border: 1px solid #2e4672; background: var(--panel-2); color: var(--text); font-size: 1.1rem; cursor: pointer; }
   .qty button:hover { border-color: var(--accent); }
+  .qty button:disabled { opacity: .4; cursor: default; }
   .qty b { min-width: 24px; text-align: center; font-size: 1.1rem; }
   .row-actions { display: flex; gap: 6px; justify-content: center; }
   .row-actions .btn { padding: 4px 10px; font-size: .8rem; }
 
   .msg { text-align: center; color: var(--muted); padding: 30px 0; }
   .err { color: var(--danger); font-size: .9rem; margin: 8px 0; }
+  .hint { color: var(--muted); font-size: .8rem; margin: 0 0 10px; }
 
   .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.65); display: grid; place-items: center; padding: 16px; z-index: 10; }
-  .modal { background: var(--panel); border-radius: var(--radius); padding: 20px; width: 100%; max-width: 400px; max-height: 90vh; overflow: auto; }
+  .modal { background: var(--panel); border-radius: var(--radius); padding: 20px; width: 100%; max-width: 420px; max-height: 90vh; overflow: auto; }
   .modal h2 { margin: 0 0 14px; font-size: 1.1rem; }
   .field { margin-bottom: 12px; }
   .field label { display: block; font-size: .8rem; color: var(--muted); margin-bottom: 4px; }
   .preview { width: 90px; height: 90px; object-fit: contain; background: var(--panel-2); border-radius: 8px; margin-top: 8px; display: block; }
   .modal-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 14px; }
+
+  .unit-box { background: var(--panel-2); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; }
+  .unit-box h4 { margin: 0 0 6px; font-size: .8rem; color: var(--muted); font-weight: 600; }
+  .kv { display: flex; gap: 8px; font-size: .92rem; line-height: 1.5; }
+  .kv span { color: var(--muted); min-width: 70px; }
+  .kv b { font-weight: 600; word-break: break-all; }
+  .unit-edit { background: var(--panel-2); border-radius: 8px; padding: 10px; margin-bottom: 8px; position: relative; }
+  .unit-edit h4 { margin: 0 0 8px; font-size: .8rem; color: var(--muted); font-weight: 600; }
+  .unit-edit .inputs { display: grid; gap: 6px; }
+  .unit-edit .rm { position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; border-radius: 50%; border: 1px solid #2e4672; background: var(--panel); color: var(--danger); cursor: pointer; }
 </style>
 </head>
 <body>
@@ -132,20 +152,23 @@
     </p>
 
     <div class="grid" v-if="!loading">
-      <div class="card" :class="{have: m.quantity > 0}" v-for="m in filtered" :key="m.id">
-        <span class="badge" v-if="m.quantity > 0">×{{ m.quantity }}</span>
+      <div class="card" :class="{have: m.units.length > 0}" v-for="m in filtered" :key="m.id">
+        <span class="badge" v-if="m.units.length > 0">×{{ m.units.length }}</span>
         <div class="thumb">
           <img v-if="m.image_url" :src="m.image_url" :alt="m.name" loading="lazy">
           <span v-else class="ph">🎁</span>
         </div>
-        <div class="code">{{ m.code }}</div>
+        <div class="code-row">
+          <span class="code">{{ m.code }}</span>
+          <button v-if="hasInfo(m)" type="button" class="info-btn" title="Información de mis unidades" @click="infoModel = m">i</button>
+        </div>
         <div class="name">{{ m.name }}</div>
 
         <template v-if="user">
           <div class="qty">
-            <button @click="changeQty(m, -1)" :disabled="m.quantity <= 0">−</button>
-            <b>{{ m.quantity }}</b>
-            <button @click="changeQty(m, 1)">+</button>
+            <button @click="removeLast(m)" :disabled="m.units.length <= 0">−</button>
+            <b>{{ m.units.length }}</b>
+            <button @click="openUnit(m)">+</button>
           </div>
           <div class="row-actions">
             <button class="btn" @click="openEdit(m)">Editar</button>
@@ -155,6 +178,38 @@
       </div>
     </div>
   </main>
+
+  <!-- Información de las unidades (público) -->
+  <div class="overlay" v-if="infoModel" @click.self="infoModel = null">
+    <div class="modal">
+      <h2>{{ infoModel.code }} · {{ infoModel.name }}</h2>
+      <div class="unit-box" v-for="u in infoUnits" :key="u.id">
+        <h4>Unidad {{ u.n }}</h4>
+        <div class="kv" v-for="r in unitRows(u)" :key="r.label"><span>{{ r.label }}</span><b>{{ r.value }}</b></div>
+      </div>
+      <p class="hint" v-if="infoEmpty > 0">{{ infoEmpty }} {{ infoEmpty === 1 ? 'unidad más sin datos' : 'unidades más sin datos' }}.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn" @click="infoModel = null">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Nueva unidad (botón +) -->
+  <div class="overlay" v-if="showUnit" @click.self="showUnit = false">
+    <form class="modal" @submit.prevent="saveUnit">
+      <h2>Nueva unidad · {{ unitForm.model.code }} {{ unitForm.model.name }}</h2>
+      <p class="hint">Todos los campos son opcionales.</p>
+      <div class="field" v-for="f in UNIT_FIELDS" :key="f.key">
+        <label>{{ f.label }}</label>
+        <input type="text" v-model="unitForm[f.key]" :placeholder="f.ph" autocomplete="off">
+      </div>
+      <p class="err" v-if="unitError">{{ unitError }}</p>
+      <div class="modal-actions">
+        <button type="button" class="btn" @click="showUnit = false">Cancelar</button>
+        <button class="btn primary" :disabled="unitBusy">{{ unitBusy ? 'Guardando…' : 'Guardar' }}</button>
+      </div>
+    </form>
+  </div>
 
   <!-- Login -->
   <div class="overlay" v-if="showLogin" @click.self="showLogin = false">
@@ -170,18 +225,30 @@
     </form>
   </div>
 
-  <!-- Añadir / editar -->
+  <!-- Añadir / editar modelo -->
   <div class="overlay" v-if="showForm" @click.self="showForm = false">
     <form class="modal" @submit.prevent="saveModel(false)">
       <h2>{{ form.id ? 'Editar modelo' : 'Añadir modelo' }}</h2>
       <div class="field"><label>Código</label><input type="text" v-model="form.code" required></div>
       <div class="field"><label>Nombre</label><input type="text" v-model="form.name" required></div>
-      <div class="field"><label>Cantidad que tengo</label><input type="number" min="0" v-model="form.quantity"></div>
       <div class="field">
         <label>Imagen (se reduce automáticamente)</label>
         <input type="file" accept="image/*" @change="onFile">
         <img class="preview" v-if="preview" :src="preview" alt="">
       </div>
+
+      <div class="field">
+        <label>Unidades que tengo ({{ form.units.length }})</label>
+        <div class="unit-edit" v-for="(u, i) in form.units" :key="u._k">
+          <button type="button" class="rm" title="Quitar unidad" @click="removeFormUnit(i)">✕</button>
+          <h4>Unidad {{ i + 1 }}</h4>
+          <div class="inputs">
+            <input type="text" v-for="f in UNIT_FIELDS" :key="f.key" v-model="u[f.key]" :placeholder="f.label + ' (' + f.ph + ')'" autocomplete="off">
+          </div>
+        </div>
+        <button type="button" class="btn" @click="addFormUnit">+ Añadir unidad</button>
+      </div>
+
       <p class="err" v-if="formError">{{ formError }}</p>
       <div class="modal-actions">
         <button type="button" class="btn" @click="showForm = false">Cerrar</button>
@@ -200,11 +267,21 @@
   const SUPABASE_URL = 'https://ynyhmahabdltukyznasa.supabase.co';
   const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlueWhtYWhhYmRsdHVreXpuYXNhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODUxNzE3NTAsImV4cCI6MjEwMDc0Nzc1MH0.bVdNy0Dq-jA26yvIR5Mbth3HBNC2cdOCZHlNOuuiMX0';
   const TABLE = 'kjop_kinder_models';
+  const TABLE_UNITS = 'kjop_kinder_units';
   const BUCKET = 'kinder';
+
+  // Datos que se guardan por cada unidad. Cambia aquí las etiquetas si quieres.
+  const UNIT_FIELDS = [
+    { key: 'lot',    label: 'Lote',     ph: 'L2559Z06--25' },
+    { key: 'code_a', label: 'Código A', ph: 'G1A' },
+    { key: 'code_b', label: 'Código B', ph: '44G1' }
+  ];
   // ===========================
 
   const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   const { createApp, ref, computed, onMounted } = Vue;
+
+  let keySeq = 0;
 
   function resizeImage(file, max = 400) {
     return new Promise((resolve, reject) => {
@@ -224,6 +301,23 @@
     });
   }
 
+  // --- helpers de unidades ---
+  const val = (u, k) => ((u[k] || '') + '').trim();
+  const unitHasData = u => UNIT_FIELDS.some(f => val(u, f.key) !== '');
+  const hasInfo = m => m.units.some(unitHasData);
+  const sig = u => JSON.stringify(UNIT_FIELDS.map(f => val(u, f.key)));
+  function cleanUnit(u) {
+    const o = {};
+    UNIT_FIELDS.forEach(f => { o[f.key] = val(u, f.key) || null; });
+    return o;
+  }
+  function emptyUnit() {
+    return { id: null, lot: '', code_a: '', code_b: '', _o: null, _k: ++keySeq };
+  }
+  function unitRows(u) {
+    return UNIT_FIELDS.filter(f => val(u, f.key) !== '').map(f => ({ label: f.label, value: val(u, f.key) }));
+  }
+
   createApp({
     setup() {
       const models = ref([]);
@@ -239,16 +333,22 @@
       const loginBusy = ref(false);
 
       const showForm = ref(false);
-      const form = ref({});
+      const form = ref({ units: [], removed: [] });
       const formError = ref('');
       const saving = ref(false);
       const preview = ref('');
 
+      const infoModel = ref(null);
+      const showUnit = ref(false);
+      const unitForm = ref({ model: {} });
+      const unitError = ref('');
+      const unitBusy = ref(false);
+
       const stats = computed(() => {
         const total = models.value.length;
-        const owned = models.value.filter(m => m.quantity > 0).length;
-        const pieces = models.value.reduce((s, m) => s + m.quantity, 0);
-        const dupes = models.value.reduce((s, m) => s + Math.max(0, m.quantity - 1), 0);
+        const owned = models.value.filter(m => m.units.length > 0).length;
+        const pieces = models.value.reduce((s, m) => s + m.units.length, 0);
+        const dupes = models.value.reduce((s, m) => s + Math.max(0, m.units.length - 1), 0);
         return { total, owned, missing: total - owned, pieces, dupes };
       });
 
@@ -256,17 +356,36 @@
         const q = search.value.trim().toLowerCase();
         return models.value.filter(m => {
           if (q && !(m.name.toLowerCase().includes(q) || m.code.toLowerCase().includes(q))) return false;
-          if (filter.value === 'have') return m.quantity > 0;
-          if (filter.value === 'missing') return m.quantity === 0;
-          if (filter.value === 'dupes') return m.quantity > 1;
+          const n = m.units.length;
+          if (filter.value === 'have') return n > 0;
+          if (filter.value === 'missing') return n === 0;
+          if (filter.value === 'dupes') return n > 1;
           return true;
         });
       });
 
+      const infoUnits = computed(() => {
+        if (!infoModel.value) return [];
+        return infoModel.value.units
+          .map((u, i) => ({ ...u, n: i + 1 }))
+          .filter(unitHasData);
+      });
+      const infoEmpty = computed(() => infoModel.value ? infoModel.value.units.length - infoUnits.value.length : 0);
+
       async function loadModels() {
-        const { data, error: e } = await db.from(TABLE).select('*').order('code', { ascending: true });
-        if (e) error.value = 'No se pudo cargar el listado: ' + e.message;
-        else { models.value = data; error.value = ''; }
+        const { data, error: e } = await db
+          .from(TABLE)
+          .select(`*, units:${TABLE_UNITS}(id, lot, code_a, code_b)`)
+          .order('code', { ascending: true });
+        if (e) {
+          error.value = 'No se pudo cargar el listado: ' + e.message;
+        } else {
+          models.value = data.map(m => ({
+            ...m,
+            units: (m.units || []).slice().sort((a, b) => a.id - b.id)
+          }));
+          error.value = '';
+        }
         loading.value = false;
       }
 
@@ -284,23 +403,60 @@
 
       async function logout() { await db.auth.signOut(); }
 
-      async function changeQty(m, delta) {
-        const prev = m.quantity;
-        const next = Math.max(0, prev + delta);
-        if (next === prev) return;
-        m.quantity = next;
-        const { error: e } = await db.from(TABLE).update({ quantity: next }).eq('id', m.id);
-        if (e) { m.quantity = prev; error.value = 'No se pudo actualizar: ' + e.message; }
+      // ---- botón + : nueva unidad con sus datos ----
+      function openUnit(m) {
+        unitForm.value = { model: m, lot: '', code_a: '', code_b: '' };
+        unitError.value = '';
+        showUnit.value = true;
       }
 
+      async function saveUnit() {
+        unitBusy.value = true; unitError.value = '';
+        const m = unitForm.value.model;
+        const row = { model_id: m.id, ...cleanUnit(unitForm.value) };
+        const { data, error: e } = await db
+          .from(TABLE_UNITS).insert(row)
+          .select('id, lot, code_a, code_b').single();
+        unitBusy.value = false;
+        if (e) { unitError.value = 'No se pudo guardar: ' + e.message; return; }
+        m.units.push(data);
+        showUnit.value = false;
+      }
+
+      // ---- botón − : quita la última unidad ----
+      async function removeLast(m) {
+        if (!m.units.length) return;
+        const u = m.units[m.units.length - 1];
+        if (unitHasData(u) && !confirm('Se quitará la última unidad junto con sus datos. ¿Continuar?')) return;
+        const { error: e } = await db.from(TABLE_UNITS).delete().eq('id', u.id);
+        if (e) { error.value = 'No se pudo quitar: ' + e.message; return; }
+        m.units.pop();
+      }
+
+      // ---- añadir / editar modelo ----
       function openAdd() {
-        form.value = { id: null, code: '', name: '', quantity: 1, image_url: null, file: null };
+        form.value = { id: null, code: '', name: '', image_url: null, file: null, units: [emptyUnit()], removed: [] };
         preview.value = ''; formError.value = ''; showForm.value = true;
       }
 
       function openEdit(m) {
-        form.value = { id: m.id, code: m.code, name: m.name, quantity: m.quantity, image_url: m.image_url, file: null };
+        form.value = {
+          id: m.id, code: m.code, name: m.name, image_url: m.image_url, file: null,
+          units: m.units.map(u => ({
+            id: u.id, lot: u.lot || '', code_a: u.code_a || '', code_b: u.code_b || '',
+            _o: sig(u), _k: ++keySeq
+          })),
+          removed: []
+        };
         preview.value = m.image_url || ''; formError.value = ''; showForm.value = true;
+      }
+
+      function addFormUnit() { form.value.units.push(emptyUnit()); }
+
+      function removeFormUnit(i) {
+        const u = form.value.units[i];
+        if (u.id) form.value.removed.push(u.id);
+        form.value.units.splice(i, 1);
       }
 
       function onFile(ev) {
@@ -322,22 +478,47 @@
             const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.webp`;
             const { data: sess } = await db.auth.getSession();
             const res = await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${path}`, {
-            method: 'POST',
-            headers: {
+              method: 'POST',
+              headers: {
                 apikey: SUPABASE_ANON_KEY,
                 Authorization: 'Bearer ' + sess.session.access_token,
                 'Content-Type': 'image/webp'
-            },
-            body: blob
+              },
+              body: blob
             });
             if (!res.ok) throw new Error('No se pudo subir la imagen: ' + await res.text());
             image_url = db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
           }
-          const row = { code, name, image_url, quantity: Math.max(0, parseInt(form.value.quantity) || 0) };
-          const { error: e } = form.value.id
-            ? await db.from(TABLE).update(row).eq('id', form.value.id)
-            : await db.from(TABLE).insert(row);
-          if (e) throw e;
+
+          // 1) el modelo
+          const row = { code, name, image_url };
+          let modelId = form.value.id;
+          if (modelId) {
+            const { error: e } = await db.from(TABLE).update(row).eq('id', modelId);
+            if (e) throw e;
+          } else {
+            const { data, error: e } = await db.from(TABLE).insert(row).select('id').single();
+            if (e) throw e;
+            modelId = data.id;
+            form.value.id = modelId; // si algo falla después, un reintento actualiza en vez de duplicar
+          }
+
+          // 2) sus unidades: borradas, modificadas y nuevas
+          if (form.value.removed.length) {
+            const { error: e } = await db.from(TABLE_UNITS).delete().in('id', form.value.removed);
+            if (e) throw e;
+            form.value.removed = [];
+          }
+          for (const u of form.value.units.filter(u => u.id && sig(u) !== u._o)) {
+            const { error: e } = await db.from(TABLE_UNITS).update(cleanUnit(u)).eq('id', u.id);
+            if (e) throw e;
+          }
+          const news = form.value.units.filter(u => !u.id).map(u => ({ model_id: modelId, ...cleanUnit(u) }));
+          if (news.length) {
+            const { error: e } = await db.from(TABLE_UNITS).insert(news);
+            if (e) throw e;
+          }
+
           await loadModels();
           if (another) openAdd(); else showForm.value = false;
         } catch (e) {
@@ -348,7 +529,7 @@
       }
 
       async function deleteModel(m) {
-        if (!confirm(`¿Borrar "${m.code} · ${m.name}"?`)) return;
+        if (!confirm(`¿Borrar "${m.code} · ${m.name}" y sus unidades?`)) return;
         const { error: e } = await db.from(TABLE).delete().eq('id', m.id);
         if (e) error.value = 'No se pudo borrar: ' + e.message;
         else models.value = models.value.filter(x => x.id !== m.id);
@@ -362,10 +543,13 @@
       });
 
       return {
+        UNIT_FIELDS,
         models, loading, error, user, search, filter, stats, filtered,
         showLogin, loginForm, loginError, loginBusy, login, logout,
         showForm, form, formError, saving, preview,
-        changeQty, openAdd, openEdit, onFile, saveModel, deleteModel
+        infoModel, infoUnits, infoEmpty, hasInfo, unitRows,
+        showUnit, unitForm, unitError, unitBusy, openUnit, saveUnit, removeLast,
+        openAdd, openEdit, onFile, saveModel, deleteModel, addFormUnit, removeFormUnit
       };
     }
   }).mount('#app');
